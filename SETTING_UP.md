@@ -5,7 +5,7 @@
 - .NET SDK 10.0 (10.0.302 or later)
 - .NET MAUI workload
 - Windows 10 (19041.0 or later) for the Windows target
-- For Android: Android SDK, JDK 21, and an emulator (Pixel_10 or any API 36+ image)
+- For Android: Android SDK, JDK 21, and a connected Android device or emulator (Pixel_10 or any API 36+ image)
 
 JDK 25 is not supported by the Android build. Use JDK 21.
 
@@ -45,6 +45,32 @@ dotnet build PartyGames.csproj -f net10.0-windows10.0.19041.0 -c Debug
 ---
 
 ## Android
+
+### Connect a physical device
+
+Enable Developer options and USB debugging on the phone, connect it via USB, and
+accept the computer's USB debugging authorization prompt on the phone. Check:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l
+```
+
+The phone must appear as `device`, not `unauthorized`. If more than one device
+is connected, specify the phone's serial with `adb -s <serial>`.
+
+To build an APK and install it without removing existing app data:
+
+```powershell
+dotnet build PartyGames.csproj -f net10.0-android -c Debug -p:EmbedAssembliesIntoApk=true -p:AndroidUseSharedRuntime=false -p:JavaSdkDirectory="<path-to-JDK-21>"
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial> install -r ".\bin\Debug\net10.0-android\com.companyname.partygames-Signed.apk"
+```
+
+Alternatively, select the connected phone as the MAUI debug target in VS Code
+and press F5. The app icon is generated from `Resources\AppIcon\appicon.png`.
+The Android 13+ adaptive icons use the rounded color artwork. Their optional
+monochrome layer is currently commented out in the `mipmap-anydpi-v33` resources.
+The build flags above include the runtime and assemblies in the APK; a normal
+Debug APK may rely on MAUI's fast deployment and cannot be installed by itself.
 
 ### Start an emulator
 
